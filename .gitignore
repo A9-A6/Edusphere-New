@@ -1,0 +1,22 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+db.sqlite3
+media/
+import_zips/
+*.log
+.DS_Store
+.idea/
+.vscode/
+empty.pdf
+large_test.pdf
+approval_statistics.png
+materials_by_language.png
+materials_by_subject.png
+most_downloaded_materials.png
+quiz_backup.json
+EduSphere — копия/
+edusphere/settings.py

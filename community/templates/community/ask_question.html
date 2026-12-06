@@ -1,0 +1,276 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}
+    {% if site_language == 'az' %}Sual ver | EduSphere{% else %}Ask a Question | EduSphere{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+.ask-wrapper {
+    max-width: 850px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+.ask-header {
+    margin-bottom: 30px;
+}
+
+.ask-header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+.ask-header p {
+    color: #a5a5c5;
+    font-size: 15px;
+}
+
+.ask-card {
+    background: rgba(25, 25, 55, 0.85);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: 22px;
+    padding: 32px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    color: #e5e7eb;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 15px 17px;
+    background: rgba(15, 15, 35, 0.9);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    transition: 0.25s;
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+.form-control option {
+    background: #191936;
+    color: white;
+}
+
+textarea.form-control {
+    min-height: 220px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.form-help {
+    color: #9292b5;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.char-counter {
+    text-align: right;
+    color: #9292b5;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.ask-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.back-link {
+    color: #b8a4f5;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    color: white;
+}
+
+.submit-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 14px 25px;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(124, 58, 237, 0.35);
+}
+
+@media(max-width: 600px) {
+    .ask-card {
+        padding: 22px;
+    }
+
+    .ask-header h1 {
+        font-size: 25px;
+    }
+
+    .ask-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .submit-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="ask-wrapper">
+
+    <div class="ask-header">
+        <h1>
+            {% if site_language == 'az' %}
+                Sualını icma ilə paylaş
+            {% else %}
+                Ask the Community
+            {% endif %}
+        </h1>
+
+        <p>
+            {% if site_language == 'az' %}
+                Sualını paylaş, digər tələbələrdən cavab və dəstək al.
+            {% else %}
+                Share your question and get answers from other students.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="ask-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="title">
+                    {% if site_language == 'az' %}Sualın başlığı{% else %}Question Title{% endif %}
+                </label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    class="form-control"
+                    maxlength="250"
+                    placeholder="{% if site_language == 'az' %}Məsələn: Python-da list və tuple fərqi nədir?{% else %}Example: What is the difference between list and tuple in Python?{% endif %}"
+                    required
+                >
+
+                <div class="char-counter">
+                    <span id="title-count">0</span>/250
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="subject">
+                    {% if site_language == 'az' %}Fənn{% else %}Subject{% endif %}
+                </label>
+
+                <select name="subject" id="subject" class="form-control">
+                    <option value="">
+                        {% if site_language == 'az' %}
+                            Fənn seç (məcburi deyil)
+                        {% else %}
+                            Select a subject (optional)
+                        {% endif %}
+                    </option>
+
+                    {% for subject in subjects %}
+                        <option value="{{ subject.id }}">
+                            {{ subject.display_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <div class="form-help">
+                    {% if site_language == 'az' %}
+                        Fənn seçdikdə universitet avtomatik müəyyən ediləcək.
+                    {% else %}
+                        Your university will be determined automatically from the selected subject.
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="content">
+                    {% if site_language == 'az' %}Sualın ətraflı izahı{% else %}Question Details{% endif %}
+                </label>
+
+                <textarea
+                    id="content"
+                    name="content"
+                    class="form-control"
+                    maxlength="10000"
+                    placeholder="{% if site_language == 'az' %}Sualını ətraflı izah et. Hansı mövzuda çətinlik çəkdiyini və nəyi öyrənmək istədiyini yaz...{% else %}Explain your question in detail. Describe what you are struggling with and what you would like to understand...{% endif %}"
+                    required
+                ></textarea>
+
+                <div class="char-counter">
+                    <span id="content-count">0</span>/10000
+                </div>
+            </div>
+
+            <div class="ask-actions">
+
+                <a href="{% url 'community:home' %}" class="back-link">
+                    ← {% if site_language == 'az' %}Geri qayıt{% else %}Back to Community{% endif %}
+                </a>
+
+                <button type="submit" class="submit-btn">
+                    {% if site_language == 'az' %}
+                        Sualı paylaş →
+                    {% else %}
+                        Publish Question →
+                    {% endif %}
+                </button>
+
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+const titleInput = document.getElementById('title');
+const contentInput = document.getElementById('content');
+
+titleInput.addEventListener('input', function () {
+    document.getElementById('title-count').textContent = this.value.length;
+});
+
+contentInput.addEventListener('input', function () {
+    document.getElementById('content-count').textContent = this.value.length;
+});
+</script>
+
+{% endblock %}

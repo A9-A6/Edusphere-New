@@ -1,0 +1,238 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Upload Material | EduSphere{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-page {
+        max-width: 950px;
+        margin: 0 auto;
+        padding: 65px 5%;
+    }
+
+    .upload-header {
+        margin-bottom: 35px;
+    }
+
+    .section-label {
+        color: #42d9ff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .upload-header h1 {
+        font-size: clamp(30px, 5vw, 42px);
+        margin: 12px 0;
+        font-weight: 800;
+    }
+
+    .upload-header p {
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .upload-card {
+        padding: 35px;
+        background: linear-gradient(145deg, #14213a, #101a2c);
+        border: 1px solid #263956;
+        border-radius: 18px;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        color: #e2e8f0;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 13px 15px;
+        background: #0b1120;
+        color: #f1f5f9;
+        border: 1px solid #344563;
+        border-radius: 9px;
+        outline: none;
+        font-family: inherit;
+        font-size: 13px;
+        transition: .3s;
+    }
+
+    .form-control:focus {
+        border-color: #8175ff;
+        box-shadow: 0 0 0 3px rgba(129,117,255,.12);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 110px;
+    }
+
+    input[type="file"].form-control {
+        padding: 11px;
+    }
+
+    .form-group small {
+        display: block;
+        margin-top: 9px;
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
+    .form-errors,
+    .errorlist {
+        color: #fca5a5;
+        background: rgba(239,68,68,.08);
+        border: 1px solid rgba(239,68,68,.25);
+        border-radius: 9px;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 12px;
+        list-style: none;
+    }
+
+    .form-errors ul {
+        padding-left: 18px;
+    }
+
+    .upload-submit-btn {
+        width: 100%;
+        padding: 15px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(120deg,#8175ff,#439dff);
+        color: white;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .upload-submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(129,117,255,.25);
+    }
+
+    .cancel-link {
+        display: block;
+        margin-top: 18px;
+        text-align: center;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .cancel-link:hover {
+        color: #42d9ff;
+    }
+
+    @media(max-width:600px) {
+        .upload-card {
+            padding: 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="upload-page">
+
+    <div class="upload-header">
+        <span class="section-label">EDUSPHERE CONTRIBUTION</span>
+
+        <h1>Upload Study Material</h1>
+
+        <p>
+            Share useful academic resources with your university community.
+        </p>
+    </div>
+
+    <div class="upload-card">
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="form-errors">
+                    {{ form.errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">
+                    Material Title
+                </label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">
+                    Description
+                </label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.subject.id_for_label }}">
+                    Subject
+                </label>
+                {{ form.subject }}
+                {{ form.subject.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.category.id_for_label }}">
+                    Category
+                </label>
+                {{ form.category }}
+                {{ form.category.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.language.id_for_label }}">
+                    Material Language
+                </label>
+                {{ form.language }}
+                {{ form.language.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.file.id_for_label }}">
+                    PDF Document
+                </label>
+
+                {{ form.file }}
+
+                <small>
+                    Only PDF files are accepted. Maximum size: 20 MB.
+                </small>
+
+                {{ form.file.errors }}
+            </div>
+
+            <button type="submit" class="upload-submit-btn">
+                Upload Material
+            </button>
+
+            <a href="{% url 'material_list' %}" class="cancel-link">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

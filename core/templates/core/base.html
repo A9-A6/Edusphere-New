@@ -1,0 +1,341 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ current_language|default:'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EduSphere{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0b1120;
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            min-height: 76px;
+            padding: 12px 4%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid #24334d;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #7c9cff;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            color: #7c9cff;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .language-switch {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px;
+            border: 1px solid #344563;
+            border-radius: 9px;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .language-switch button {
+            padding: 7px 10px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .language-switch button.active {
+            background: linear-gradient(120deg,#8175ff,#439dff);
+            color: white;
+        }
+
+        .auth-link {
+            padding: 10px 17px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .login-link {
+            color: #cbd5e1;
+            border: 1px solid #344563;
+        }
+
+        .login-link:hover {
+            border-color: #8175ff;
+            color: white;
+        }
+
+        .register-link {
+            color: white;
+            background: linear-gradient(120deg,#8175ff,#439dff);
+        }
+
+        .register-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(129,117,255,0.25);
+        }
+
+        .demo-user {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 7px 13px;
+            border: 1px solid rgba(66,217,255,0.25);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .demo-user-avatar {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8175ff, #42d9ff);
+            color: white;
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .demo-user-info h4 {
+            font-size: 13px;
+            color: #f1f5f9;
+            margin-bottom: 3px;
+        }
+
+        .demo-user-info p {
+            font-size: 10px;
+            color: #94a3b8;
+        }
+
+        .demo-mode {
+            color: #4ee5bc;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 9px;
+            padding: 9px 13px;
+            background: transparent;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            color: white;
+            border-color: #8175ff;
+            background: rgba(129,117,255,0.12);
+        }
+
+        .page-content {
+            min-height: calc(100vh - 150px);
+        }
+
+        footer {
+            padding: 25px 6%;
+            text-align: center;
+            color: #94a3b8;
+            border-top: 1px solid #24334d;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1050px) {
+            .navbar {
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+                padding-bottom: 5px;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 15px 5%;
+            }
+
+            .demo-user-info p {
+                display: none;
+            }
+
+            .demo-user {
+                padding: 5px 8px;
+            }
+
+            .auth-link {
+                padding: 8px 11px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">EduSphere</a>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">{{ translations.home }}</a>
+            <a href="{% url 'university_list' %}">{{ translations.universities }}</a>
+            <a href="{% url 'material_list' %}">{{ translations.materials }}</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_note' %}">{{ translations.create_note }}</a>
+            {% endif %}
+
+            <a href="/quizzes/">{{ translations.quizzes }}</a>
+            <a href="{% url 'analytics_dashboard' %}">{{ translations.analytics }}</a>
+        </div>
+
+        <div class="nav-actions">
+
+            <!-- Language Switcher -->
+            <form method="post" action="{% url 'set_language' %}" class="language-switch">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                <button type="submit"
+                        name="language"
+                        value="az"
+                        class="{% if current_language == 'az' %}active{% endif %}">
+                    AZ
+                </button>
+
+                <button type="submit"
+                        name="language"
+                        value="en"
+                        class="{% if current_language == 'en' %}active{% endif %}">
+                    EN
+                </button>
+            </form>
+
+            {% if request.user.is_authenticated %}
+
+                <div class="demo-user">
+                    <div class="demo-user-avatar">
+                        {{ request.user.first_name|default:request.user.username|first|upper }}
+                    </div>
+
+                    <div class="demo-user-info">
+                        <h4>
+                    {% with full_name=request.user.get_full_name %}
+                    {% if full_name %}
+                    {{ full_name }}
+                    {% else %}
+                    {{ request.user.username }}
+                    {% endif %}
+                    {% endwith %}
+                    </h4>
+                        <p>{{ request.user.email }}</p>
+
+                        <span class="demo-mode">● AUTHENTICATED USER</span>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">
+                        {{ translations.logout }}
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" class="auth-link login-link">
+                    {{ translations.login }}
+                </a>
+
+                <a href="{% url 'register' %}" class="auth-link register-link">
+                    {{ translations.register }} →
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+    <main class="page-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        © 2026 EduSphere. All rights reserved.
+        Bilingual University Learning Platform.
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

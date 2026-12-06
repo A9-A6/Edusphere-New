@@ -1,0 +1,357 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Discussion | EduSphere{% endblock %}
+
+{% block content %}
+
+<style>
+.detail-page {
+    max-width: 1050px;
+    margin: 45px auto;
+    padding: 20px;
+    color: #f4f5ff;
+}
+
+.detail-back {
+    display: inline-block;
+    color: #a99cff;
+    text-decoration: none;
+    margin-bottom: 25px;
+}
+
+.detail-card, .answer-card, .answer-form-card {
+    background: #15172d;
+    border: 1px solid rgba(129,117,255,.25);
+    border-radius: 18px;
+    padding: 27px;
+    margin-bottom: 22px;
+}
+
+.detail-status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(255,190,70,.12);
+    color: #ffd88a;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.detail-title {
+    font-size: 27px;
+    line-height: 1.4;
+    margin: 20px 0 12px;
+}
+
+.detail-meta {
+    color: #929db9;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.detail-content, .answer-content {
+    color: #c5cbe0;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detail-section-title {
+    font-size: 22px;
+    margin: 35px 0 20px;
+}
+
+.answer-author {
+    color: #a99cff;
+    font-weight: 700;
+    margin-bottom: 13px;
+}
+
+.answer-card.accepted {
+    border-color: rgba(78,229,188,.5);
+}
+
+.accepted-label {
+    color: #4ee5bc;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.answer-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    align-items: center;
+}
+
+.action-btn {
+    padding: 9px 15px;
+    border-radius: 9px;
+    border: 1px solid rgba(129,117,255,.4);
+    background: rgba(129,117,255,.12);
+    color: #c5baff;
+    font-weight: 650;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.action-btn:hover {
+    background: rgba(129,117,255,.25);
+}
+
+.accept-btn {
+    border-color: rgba(78,229,188,.35);
+    color: #4ee5bc;
+    background: rgba(78,229,188,.08);
+}
+
+.answer-form-card h2 {
+    margin-bottom: 10px;
+    font-size: 21px;
+}
+
+.answer-form-card p {
+    color: #929db9;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.answer-textarea {
+    width: 100%;
+    min-height: 170px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #0f1225;
+    border: 1px solid rgba(129,117,255,.3);
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+}
+
+.answer-textarea:focus {
+    border-color: #8175ff;
+    box-shadow: 0 0 0 3px rgba(129,117,255,.12);
+}
+
+.submit-answer {
+    margin-top: 15px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(120deg,#8175ff,#568cff);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.empty-answers {
+    padding: 35px;
+    text-align: center;
+    border: 1px dashed rgba(129,117,255,.3);
+    border-radius: 15px;
+    color: #a5acc5;
+}
+
+.detail-message {
+    padding: 12px 16px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    background: rgba(129,117,255,.12);
+    color: #d5ccff;
+}
+
+@media(max-width:600px) {
+    .detail-card, .answer-card, .answer-form-card {
+        padding: 20px;
+    }
+    .detail-title {font-size: 22px}
+}
+</style>
+
+<div class="detail-page">
+
+    <a href="{% url 'community:home' %}" class="detail-back">
+        ← {% if site_language == 'en' %}Back to Community{% else %}İcmaya qayıt{% endif %}
+    </a>
+
+    {% for message in messages %}
+        <div class="detail-message">{{ message }}</div>
+    {% endfor %}
+
+    <!-- QUESTION -->
+    <div class="detail-card">
+
+        {% if question.status == 'SOLVED' %}
+            <span class="detail-status">✓ {% if site_language == 'en' %}Solved{% else %}Həll edilib{% endif %}</span>
+        {% else %}
+            <span class="detail-status">● {% if site_language == 'en' %}Awaiting answers{% else %}Cavab gözləyir{% endif %}</span>
+        {% endif %}
+
+        <h1 class="detail-title">{{ question.title }}</h1>
+
+        <div class="detail-meta">
+            {% if site_language == 'en' %}Posted by{% else %}Müəllif:{% endif %}
+            {% if question.author.first_name %}
+                {{ question.author.first_name }} {{ question.author.last_name }}
+            {% else %}
+                {{ question.author.username }}
+            {% endif %}
+            · {{ question.created_at|date:"d.m.Y · H:i" }}
+
+            {% if question.subject %}
+                · {{ question.subject.display_name }}
+            {% endif %}
+        </div>
+
+        <div class="detail-content">{{ question.content }}</div>
+
+    </div>
+
+    <!-- ANSWERS -->
+    <h2 class="detail-section-title">
+        {% if site_language == 'en' %}Community Answers{% else %}Tələbələrin cavabları{% endif %}
+        ({{ answers|length }})
+    </h2>
+
+    {% for answer in answers %}
+
+        <div class="answer-card {% if answer.is_accepted %}accepted{% endif %}">
+
+            {% if answer.is_accepted %}
+                <div class="accepted-label">
+                    ✓ {% if site_language == 'en' %}Accepted Answer{% else %}Qəbul edilmiş cavab{% endif %}
+                </div>
+            {% endif %}
+
+            <div class="answer-author">
+                {% if answer.author.first_name %}
+                    {{ answer.author.first_name }} {{ answer.author.last_name }}
+                {% else %}
+                    {{ answer.author.username }}
+                {% endif %}
+            </div>
+
+            <div class="answer-content">{{ answer.content }}</div>
+
+            <div class="answer-actions">
+
+                <span style="color:#a5acc5;font-size:12px;">
+                    👍 {{ answer.helpful_votes.all|length }}
+                    {% if site_language == 'en' %}Helpful votes{% else %}Faydalı səs{% endif %}
+                </span>
+
+                {% if user.is_authenticated and user.id != answer.author_id %}
+                    <form method="POST" action="{% url 'community:vote_answer' answer.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn">
+                            👍 {% if site_language == 'en' %}Helpful{% else %}Faydalıdır{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if user.is_authenticated and user.id == question.author_id and question.status == 'OPEN' %}
+                    {% if not answer.is_accepted %}
+                        <form method="POST" action="{% url 'community:mark_solved' question.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="answer_id" value="{{ answer.pk }}">
+                            <button type="submit" class="action-btn accept-btn">
+                                ✓ {% if site_language == 'en' %}Accept Answer{% else %}Cavabı qəbul et{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-answers">
+            <h3>{% if site_language == 'en' %}No answers yet{% else %}Hələ cavab yoxdur{% endif %}</h3>
+            <p>
+                {% if site_language == 'en' %}
+                    Be the first to share your knowledge and help this student!
+                {% else %}
+                    İlk cavabı sən paylaş və bu tələbəyə kömək et!
+                {% endif %}
+            </p>
+        </div>
+
+    {% endfor %}
+
+    <!-- ANSWER FORM -->
+    {% if question.status == 'OPEN' %}
+
+        {% if user.is_authenticated %}
+
+            <div class="answer-form-card">
+
+                <h2>
+                    {% if site_language == 'en' %}Share Your Answer{% else %}Cavabını paylaş{% endif %}
+                </h2>
+
+                <p>
+                    {% if site_language == 'en' %}
+                        Have an idea or solution? Help another student!
+                    {% else %}
+                        Fikrini və ya həll yolunu digər tələbələrlə paylaş!
+                    {% endif %}
+                </p>
+
+                <form method="POST" action="{% url 'community:add_answer' question.pk %}">
+                    {% csrf_token %}
+
+                    <textarea
+                        name="content"
+                        class="answer-textarea"
+                        maxlength="10000"
+                        placeholder="{% if site_language == 'en' %}Write your answer here...{% else %}Cavabını burada yaz...{% endif %}"
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="submit-answer">
+                        {% if site_language == 'en' %}Post Answer →{% else %}Cavabı paylaş →{% endif %}
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <div class="answer-form-card">
+                <h2>
+                    {% if site_language == 'en' %}Join the discussion{% else %}Müzakirəyə qoşul{% endif %}
+                </h2>
+                <p>
+                    {% if site_language == 'en' %}
+                        Please log in to share your answer.
+                    {% else %}
+                        Cavab yazmaq üçün sistemə daxil ol.
+                    {% endif %}
+                </p>
+                <a href="{% url 'accounts:login' %}" class="submit-answer">
+                    {% if site_language == 'en' %}Log In{% else %}Daxil ol{% endif %}
+                </a>
+            </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="empty-answers">
+            ✓ {% if site_language == 'en' %}This question has been solved.{% else %}Bu sual artıq həll edilib.{% endif %}
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

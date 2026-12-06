@@ -1,0 +1,220 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}
+    {% if current_language == 'az' %}
+        EduSphere — Mövcud testlər
+    {% else %}
+        EduSphere — Available Quizzes
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.quiz-page {
+    padding: 45px 5%;
+    min-height: 80vh;
+    color: #f4f5ff;
+}
+
+.quiz-header {
+    margin-bottom: 35px;
+}
+
+.quiz-header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.quiz-header p {
+    color: #9ba5c3;
+}
+
+.quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 22px;
+}
+
+.quiz-card {
+    background: #11172b;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 18px;
+    padding: 25px;
+    transition: .3s ease;
+}
+
+.quiz-card:hover {
+    transform: translateY(-5px);
+    border-color: #8175ff;
+    box-shadow: 0 12px 35px rgba(129,117,255,.13);
+}
+
+.quiz-icon {
+    font-size: 30px;
+    margin-bottom: 18px;
+}
+
+.quiz-card h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: #f4f5ff;
+}
+
+.quiz-card p {
+    color: #9ba5c3;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #42d9ff;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.start-btn {
+    display: block;
+    text-align: center;
+    background: linear-gradient(135deg, #8175ff, #42d9ff);
+    color: white;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.start-btn:hover {
+    opacity: .85;
+    color: white;
+}
+
+.empty-state {
+    background: #11172b;
+    border-radius: 18px;
+    padding: 40px;
+    text-align: center;
+    color: #9ba5c3;
+}
+
+@media(max-width:600px) {
+    .quiz-page {
+        padding: 30px 5%;
+    }
+
+    .quiz-header h1 {
+        font-size: 27px;
+    }
+
+    .quiz-meta {
+        flex-wrap: wrap;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="quiz-page">
+
+    <!-- Page Header -->
+    <div class="quiz-header">
+
+        {% if current_language == 'az' %}
+            <h1>🎓 Mövcud testlər</h1>
+            <p>Biliklərini yoxla və akademik bacarıqlarını inkişaf etdir.</p>
+        {% else %}
+            <h1>🎓 Available Quizzes</h1>
+            <p>Test your knowledge and improve your academic skills.</p>
+        {% endif %}
+
+    </div>
+
+
+    <!-- Quiz Cards -->
+    {% if quizzes %}
+
+    <div class="quiz-grid">
+
+        {% for quiz in quizzes %}
+
+        <div class="quiz-card">
+
+            <div class="quiz-icon">📚</div>
+
+            <!-- Quiz Title -->
+            <h3>
+                {% if current_language == 'az' %}
+                    {{ quiz.title }}
+                {% else %}
+                    {{ quiz.title_en|default:quiz.title }}
+                {% endif %}
+            </h3>
+
+            <!-- Quiz Description -->
+            <p>
+                {% if current_language == 'az' %}
+                    {{ quiz.description|default:"Bu fənn üzrə biliklərini yoxla." }}
+                {% else %}
+                    {{ quiz.description_en|default:quiz.description|default:"Test your knowledge in this subject." }}
+                {% endif %}
+            </p>
+
+            <!-- Quiz Information -->
+            <div class="quiz-meta">
+
+                <span>{{ quiz.subject.name }}</span>
+
+                <span>
+                    {{ quiz.questions.all|length }}
+                    {% if current_language == 'az' %}
+                        sual
+                    {% else %}
+                        Questions
+                    {% endif %}
+                </span>
+
+            </div>
+
+            <!-- Start Quiz -->
+            <a href="{% url 'quiz_detail' quiz.id %}" class="start-btn">
+
+                {% if current_language == 'az' %}
+                    Testə başla →
+                {% else %}
+                    Start Quiz →
+                {% endif %}
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% else %}
+
+    <!-- Empty State -->
+    <div class="empty-state">
+
+        {% if current_language == 'az' %}
+            <h3>Hələ test mövcud deyil</h3>
+            <p>Yeni testlər tezliklə əlavə olunacaq.</p>
+        {% else %}
+            <h3>No quizzes available yet</h3>
+            <p>New quizzes will be added soon.</p>
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

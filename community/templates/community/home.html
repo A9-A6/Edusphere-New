@@ -1,0 +1,726 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}
+{% if site_language == 'en' %}Academic Community | EduSphere{% else %}Akademik İcma | EduSphere{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+.community-page {
+    --purple:#8175ff;
+    --cyan:#42d9ff;
+    --text:#f4f5ff;
+    --muted:#9ba5c3;
+    background:
+        radial-gradient(ellipse at 5% 0%,rgba(129,117,255,.13),transparent 38%),
+        radial-gradient(ellipse at 95% 25%,rgba(66,217,255,.08),transparent 35%),
+        #090d1b;
+    color:var(--text);
+    min-height:100vh;
+    padding:45px 6% 90px;
+}
+.community-page * {box-sizing:border-box}
+.community-container {max-width:1180px;margin:auto}
+
+.comm-topbar,.comm-brand,.comm-hero-bottom,.comm-card-top,
+.comm-card-bottom,.comm-author,.comm-card-meta,
+.comm-section-heading,.comm-stat-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.comm-topbar {margin-bottom:38px}
+.comm-brand {justify-content:flex-start}
+.comm-brand-icon {
+    width:49px;height:49px;
+    display:grid;place-items:center;
+    border-radius:15px;
+    background:linear-gradient(135deg,#8175ff,#42bfff);
+    font-size:23px;
+}
+.comm-brand h2 {font-size:17px;margin:0;color:white}
+.comm-brand span {font-size:11px;color:var(--muted)}
+.comm-back {color:#b4b9d1;font-size:13px;text-decoration:none}
+.comm-back:hover {color:white}
+
+.comm-hero {
+    padding:48px 45px;
+    border-radius:25px;
+    border:1px solid rgba(129,117,255,.25);
+    background:
+        radial-gradient(circle at 90% 20%,rgba(66,217,255,.13),transparent 35%),
+        linear-gradient(120deg,#171934,#10172b 65%,#111c35);
+    margin-bottom:25px;
+}
+.comm-eyebrow {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 13px;
+    background:rgba(129,117,255,.12);
+    border:1px solid rgba(129,117,255,.25);
+    border-radius:30px;
+    color:#b9afff;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1px;
+    margin-bottom:19px;
+}
+.comm-dot {
+    width:7px;height:7px;
+    background:#53e6bc;
+    border-radius:50%;
+    box-shadow:0 0 10px #53e6bc;
+}
+.comm-hero h1 {
+    font-size:clamp(30px,4vw,45px);
+    font-weight:850;
+    line-height:1.2;
+    margin:0 0 15px;
+    letter-spacing:-1.5px;
+    color:white;
+}
+.comm-gradient {
+    background:linear-gradient(90deg,#9d8cff,#42d9ff);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+.comm-hero p {
+    color:#a8b1cb;
+    font-size:14px;
+    line-height:1.9;
+    margin:0;
+    max-width:650px;
+}
+.comm-hero-bottom {
+    justify-content:flex-start;
+    margin-top:27px;
+}
+.comm-primary-btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:13px 21px;
+    color:white!important;
+    font-size:13px;
+    font-weight:750;
+    border-radius:11px;
+    background:linear-gradient(120deg,#8175ff,#568cff);
+    box-shadow:0 8px 25px rgba(129,117,255,.25);
+    text-decoration:none;
+    transition:.25s;
+}
+.comm-primary-btn:hover {
+    transform:translateY(-3px);
+    box-shadow:0 12px 30px rgba(129,117,255,.4);
+}
+.comm-hero-note {color:#a5acc5;font-size:12px}
+
+.comm-stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-bottom:35px;
+}
+.comm-stat {
+    padding:20px 22px;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:17px;
+    background:rgba(255,255,255,.035);
+    transition:.25s;
+}
+.comm-stat:hover {
+    border-color:rgba(129,117,255,.4);
+    transform:translateY(-4px);
+}
+.comm-stat-icon {
+    width:37px;height:37px;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:rgba(129,117,255,.14);
+    font-size:17px;
+}
+.comm-stat h3 {
+    font-size:27px;
+    margin:13px 0 4px;
+    color:white;
+}
+.comm-stat p {color:var(--muted);font-size:12px;margin:0}
+
+.comm-section-heading {margin-bottom:20px}
+.comm-section-heading h2 {
+    font-size:22px;
+    margin:0 0 6px;
+    color:white;
+}
+.comm-section-heading p {
+    color:var(--muted);
+    font-size:12px;
+    margin:0;
+}
+
+.comm-filter-panel {
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:17px;
+    padding:18px;
+    margin-bottom:20px;
+}
+.comm-search-form {
+    display:grid;
+    grid-template-columns:minmax(180px,1.5fr) minmax(150px,1fr) auto;
+    gap:11px;
+}
+.comm-input,.comm-select {
+    width:100%;
+    min-width:0;
+    height:45px;
+    padding:0 14px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,.1);
+    outline:none;
+    background:#151d32;
+    color:white;
+    font-size:12px;
+}
+.comm-input::placeholder {color:#818ba8}
+.comm-input:focus,.comm-select:focus {
+    border-color:var(--purple);
+    box-shadow:0 0 0 3px rgba(129,117,255,.12);
+}
+.comm-select option {background:#151d32;color:white}
+.comm-search-btn {
+    border:0;
+    border-radius:10px;
+    padding:0 22px;
+    background:#8175ff;
+    color:white;
+    font-weight:700;
+    font-size:12px;
+    cursor:pointer;
+}
+.comm-search-btn:hover {background:#6c5ce7}
+
+.comm-tabs {
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+}
+.comm-tab {
+    padding:10px 17px;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:9px;
+    color:#aab2cc!important;
+    background:rgba(255,255,255,.035);
+    font-size:12px;
+    font-weight:650;
+    text-decoration:none;
+    transition:.2s;
+}
+.comm-tab:hover,.comm-tab.active {
+    color:white!important;
+    background:rgba(129,117,255,.17);
+    border-color:rgba(129,117,255,.5);
+}
+
+.comm-question-list {display:grid;gap:13px}
+.comm-question-card {
+    padding:23px 24px;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:17px;
+    background:linear-gradient(130deg,rgba(255,255,255,.045),rgba(255,255,255,.018));
+    transition:.25s;
+}
+.comm-question-card:hover {
+    transform:translateY(-3px);
+    border-color:rgba(129,117,255,.42);
+    background:linear-gradient(130deg,rgba(129,117,255,.09),rgba(255,255,255,.025));
+    box-shadow:0 15px 35px rgba(0,0,0,.18);
+}
+
+.comm-status {
+    display:inline-flex;
+    gap:6px;
+    padding:6px 10px;
+    border-radius:30px;
+    font-size:10px;
+    font-weight:750;
+}
+.comm-status.open {
+    color:#ffd88a;
+    background:rgba(255,190,70,.11);
+}
+.comm-status.answered {
+    color:#8bbcff;
+    background:rgba(80,150,255,.12);
+}
+.comm-status.solved {
+    color:#66e8bd;
+    background:rgba(78,229,188,.1);
+}
+
+.comm-question-date {color:#818ba8;font-size:11px}
+.comm-question-title {
+    margin:16px 0 10px;
+    font-size:18px;
+    line-height:1.5;
+}
+.comm-question-title a {
+    color:#f2f3ff!important;
+    text-decoration:none;
+}
+.comm-question-title a:hover {color:#a99cff!important}
+.comm-question-description {
+    color:#a4aec8;
+    font-size:12px;
+    line-height:1.8;
+    margin:0 0 19px;
+    overflow-wrap:anywhere;
+}
+.comm-card-bottom {
+    border-top:1px solid rgba(255,255,255,.07);
+    padding-top:15px;
+}
+.comm-author {justify-content:flex-start}
+.comm-avatar {
+    width:34px;height:34px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:linear-gradient(135deg,#8175ff,#42bfff);
+    color:white;
+    font-weight:800;
+    font-size:12px;
+}
+.comm-author-name {
+    color:#e5e7f5;
+    font-size:11px;
+    font-weight:700;
+}
+.comm-author-university {
+    color:#818ba8;
+    font-size:10px;
+    margin-top:3px;
+}
+.comm-card-meta {
+    justify-content:flex-end;
+    color:#9ca7c4;
+    font-size:11px;
+}
+.comm-subject {
+    color:#a99cff;
+    background:rgba(129,117,255,.12);
+    padding:5px 9px;
+    border-radius:6px;
+}
+.comm-discussion-link {
+    color:#a99cff;
+    font-weight:700;
+    text-decoration:none;
+}
+
+.comm-empty {
+    text-align:center;
+    padding:60px 20px;
+    border:1px dashed rgba(129,117,255,.3);
+    border-radius:18px;
+    background:rgba(129,117,255,.035);
+}
+.comm-empty-icon {
+    width:65px;height:65px;
+    margin:0 auto 18px;
+    display:grid;
+    place-items:center;
+    border-radius:20px;
+    background:rgba(129,117,255,.14);
+    font-size:29px;
+}
+.comm-empty h3 {
+    color:white;
+    font-size:19px;
+    margin-bottom:9px;
+}
+.comm-empty p {
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:22px;
+    line-height:1.7;
+}
+
+@media(max-width:750px) {
+    .community-page {padding:28px 4% 65px}
+    .comm-hero {padding:35px 25px}
+    .comm-search-form {grid-template-columns:1fr 1fr}
+    .comm-input {grid-column:1/-1}
+    .comm-search-btn {height:44px}
+}
+@media(max-width:520px) {
+    .comm-stats {grid-template-columns:1fr}
+    .comm-hero h1 {font-size:30px}
+    .comm-search-form {grid-template-columns:1fr}
+    .comm-input {grid-column:auto}
+    .comm-search-btn {height:44px}
+    .comm-question-card {padding:18px}
+    .comm-card-bottom {align-items:flex-start}
+}
+</style>
+
+<div class="community-page">
+<div class="community-container">
+
+    <!-- TOP BAR -->
+    <div class="comm-topbar">
+        <div class="comm-brand">
+            <div class="comm-brand-icon">🎓</div>
+            <div>
+                <h2>EduSphere Community</h2>
+                <span>
+                    {% if site_language == 'en' %}
+                        Academic knowledge and collaboration space
+                    {% else %}
+                        Akademik bilik və əməkdaşlıq məkanı
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <a href="/" class="comm-back">
+            {% if site_language == 'en' %}← Back to Home{% else %}← Ana səhifəyə qayıt{% endif %}
+        </a>
+    </div>
+
+    <!-- HERO -->
+    <section class="comm-hero">
+        <div class="comm-eyebrow">
+            <span class="comm-dot"></span>
+            {% if site_language == 'en' %}
+                ACADEMIC COMMUNITY FOR STUDENTS
+            {% else %}
+                TƏLƏBƏLƏR ÜÇÜN AKADEMİK İCMA
+            {% endif %}
+        </div>
+
+        <h1>
+            {% if site_language == 'en' %}
+                Share knowledge,
+                <span class="comm-gradient">grow together.</span>
+            {% else %}
+                Bilik paylaş,
+                <span class="comm-gradient">birlikdə inkişaf et.</span>
+            {% endif %}
+        </h1>
+
+        <p>
+            {% if site_language == 'en' %}
+                Ask questions about topics you find challenging, learn from
+                other students' experience, and help others with what you know.
+            {% else %}
+                Çətinlik çəkdiyin mövzuda sual ver, digər tələbələrin
+                təcrübəsindən faydalan və bildiklərinlə başqalarına kömək et.
+            {% endif %}
+        </p>
+
+        <div class="comm-hero-bottom">
+            {% if user.is_authenticated %}
+                <a href="{% url 'community:ask_question' %}" class="comm-primary-btn">
+                    {% if site_language == 'en' %}+ Ask a Question{% else %}+ Sualını paylaş{% endif %}
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="comm-primary-btn">
+                    {% if site_language == 'en' %}Join the Community →{% else %}İcmaya qoşul →{% endif %}
+                </a>
+            {% endif %}
+
+            <span class="comm-hero-note">
+                {% if site_language == 'en' %}
+                    One question, hundreds of helpful ideas.
+                {% else %}
+                    Bir sual, yüzlərlə faydalı fikir.
+                {% endif %}
+            </span>
+        </div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="comm-stats">
+        <div class="comm-stat">
+            <div class="comm-stat-top">
+                <span class="comm-stat-icon">💬</span>
+            </div>
+            <h3>{{ questions|length }}</h3>
+            <p>
+                {% if site_language == 'en' %}Questions shown{% else %}Göstərilən suallar{% endif %}
+            </p>
+        </div>
+
+        <div class="comm-stat">
+            <div class="comm-stat-top">
+                <span class="comm-stat-icon">📚</span>
+            </div>
+            <h3>{{ subjects|length }}</h3>
+            <p>
+                {% if site_language == 'en' %}Active subjects{% else %}Aktiv fənlər{% endif %}
+            </p>
+        </div>
+
+        <div class="comm-stat">
+            <div class="comm-stat-top">
+                <span class="comm-stat-icon">🤝</span>
+            </div>
+            <h3>AZ / EN</h3>
+            <p>
+                {% if site_language == 'en' %}Academic knowledge sharing{% else %}Akademik bilik paylaşımı{% endif %}
+            </p>
+        </div>
+    </section>
+
+    <!-- COMMUNITY DISCUSSIONS -->
+    <section>
+        <div class="comm-section-heading">
+            <div>
+                <h2>
+                    {% if site_language == 'en' %}Community Discussions{% else %}İcma müzakirələri{% endif %}
+                </h2>
+                <p>
+                    {% if site_language == 'en' %}
+                        Expand your knowledge through questions and answers.
+                    {% else %}
+                        Sual və cavablarla biliklərini genişləndir.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="comm-filter-panel">
+            <form method="GET" class="comm-search-form">
+
+                <input
+                    class="comm-input"
+                    type="search"
+                    name="q"
+                    placeholder="{% if site_language == 'en' %}🔍 Search questions or topics...{% else %}🔍 Sual və ya mövzu axtar...{% endif %}"
+                    value="{{ request.GET.q }}"
+                >
+
+                <select name="subject" class="comm-select">
+                    <option value="">
+                        {% if site_language == 'en' %}All subjects{% else %}Bütün fənlər{% endif %}
+                    </option>
+
+                    {% for subject in subjects %}
+                        <option
+                            value="{{ subject.id }}"
+                            {% if request.GET.subject == subject.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ subject.display_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <input
+                    type="hidden"
+                    name="status"
+                    value="{{ request.GET.status }}"
+                >
+
+                <button type="submit" class="comm-search-btn">
+                    {% if site_language == 'en' %}Search →{% else %}Axtar →{% endif %}
+                </button>
+            </form>
+        </div>
+
+        <!-- STATUS FILTERS -->
+        <div class="comm-tabs">
+
+            <a href="{% url 'community:home' %}"
+               class="comm-tab {% if not request.GET.status %}active{% endif %}">
+                {% if site_language == 'en' %}All Questions{% else %}Bütün suallar{% endif %}
+            </a>
+
+            <a href="?status=OPEN"
+               class="comm-tab {% if request.GET.status == 'OPEN' %}active{% endif %}">
+                🟡 {% if site_language == 'en' %}Awaiting Answers{% else %}Cavab gözləyir{% endif %}
+            </a>
+
+            <a href="?status=ANSWERED"
+               class="comm-tab {% if request.GET.status == 'ANSWERED' %}active{% endif %}">
+                💬 {% if site_language == 'en' %}Answered{% else %}Cavablandırılıb{% endif %}
+            </a>
+
+           
+
+        </div>
+
+        <!-- QUESTIONS -->
+        <div class="comm-question-list">
+
+            {% for question in questions %}
+
+                <article class="comm-question-card">
+
+                    <!-- QUESTION STATUS -->
+                    <div class="comm-card-top">
+
+                        {% if question.status == 'SOLVED' %}
+
+                            <span class="comm-status solved">
+                                ✓ {% if site_language == 'en' %}Solved{% else %}Həll edilib{% endif %}
+                            </span>
+
+                        {% elif question.answers.all|length > 0 %}
+
+                            <span class="comm-status answered">
+                                💬 {% if site_language == 'en' %}Answered{% else %}Cavablandırılıb{% endif %}
+                            </span>
+
+                        {% else %}
+
+                            <span class="comm-status open">
+                                ● {% if site_language == 'en' %}Awaiting answers{% else %}Cavab gözləyir{% endif %}
+                            </span>
+
+                        {% endif %}
+
+                        <span class="comm-question-date">
+                            {{ question.created_at|date:"d.m.Y · H:i" }}
+                        </span>
+
+                    </div>
+
+                    <!-- TITLE -->
+                    <h3 class="comm-question-title">
+                        <a href="{% url 'community:question_detail' question.pk %}">
+                            {{ question.title }}
+                        </a>
+                    </h3>
+
+                    <!-- DESCRIPTION -->
+                    <p class="comm-question-description">
+                        {{ question.content|truncatechars:190 }}
+                    </p>
+
+                    <!-- BOTTOM INFORMATION -->
+                    <div class="comm-card-bottom">
+
+                        <div class="comm-author">
+
+                            <div class="comm-avatar">
+                                {% if question.author.first_name %}
+                                    {{ question.author.first_name|first|upper }}
+                                {% else %}
+                                    {{ question.author.username|first|upper }}
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                <div class="comm-author-name">
+
+                                    {% if question.author.first_name %}
+                                        {{ question.author.first_name }} {{ question.author.last_name }}
+                                    {% else %}
+                                        {{ question.author.username }}
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="comm-author-university">
+
+                                    {% if question.university %}
+                                        {{ question.university.short_name|default:question.university.name }}
+                                    {% else %}
+                                        {% if site_language == 'en' %}EduSphere Student{% else %}EduSphere tələbəsi{% endif %}
+                                    {% endif %}
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="comm-card-meta">
+
+                            {% if question.subject %}
+                                <span class="comm-subject">
+                                    📚 {{ question.subject.display_name|default:question.subject.name }}
+                                </span>
+                            {% endif %}
+
+                            <span>
+                                💬 {{ question.answers.all|length }}
+                                {% if site_language == 'en' %}answers{% else %}cavab{% endif %}
+                            </span>
+
+                            <a
+                                class="comm-discussion-link"
+                                href="{% url 'community:question_detail' question.pk %}"
+                            >
+                                {% if site_language == 'en' %}View Discussion →{% else %}Müzakirəyə bax →{% endif %}
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="comm-empty">
+
+                    <div class="comm-empty-icon">💡</div>
+
+                    <h3>
+                        {% if site_language == 'en' %}
+                            No questions here yet
+                        {% else %}
+                            Hələ burada sual yoxdur
+                        {% endif %}
+                    </h3>
+
+                    <p>
+                        {% if site_language == 'en' %}
+                            Be the first to share a question! Other students
+                            may need help with the same topic.
+                        {% else %}
+                            İlk sualı sən paylaş! Bəlkə də başqa tələbələr
+                            də eyni mövzuda köməyə ehtiyac duyur.
+                        {% endif %}
+                    </p>
+
+                    {% if user.is_authenticated %}
+
+                        <a href="{% url 'community:ask_question' %}" class="comm-primary-btn">
+                            {% if site_language == 'en' %}
+                                + Ask the First Question
+                            {% else %}
+                                + İlk sualı paylaş
+                            {% endif %}
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'accounts:login' %}" class="comm-primary-btn">
+                            {% if site_language == 'en' %}Log In{% else %}Daxil ol{% endif %}
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+</div>
+</div>
+
+{% endblock %}

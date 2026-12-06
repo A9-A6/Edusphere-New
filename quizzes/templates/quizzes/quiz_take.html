@@ -1,0 +1,378 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}
+    {% if current_language == 'az' %}
+        {{ quiz.title }} — Test
+    {% else %}
+        {{ quiz.title_en|default:quiz.title }} — Quiz
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .quiz-page {
+        max-width: 950px;
+        margin: 40px auto;
+        padding: 0 20px 60px;
+        color: #f1f5f9;
+    }
+
+    .quiz-header {
+        background: linear-gradient(135deg, #211b46, #12334a);
+        border: 1px solid #373568;
+        border-radius: 18px;
+        padding: 30px;
+        margin-bottom: 30px;
+    }
+
+    .quiz-header h1 {
+        font-size: 28px;
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .quiz-description {
+        color: #b8c4d8;
+        margin-bottom: 20px;
+    }
+
+    .quiz-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .quiz-meta span {
+        background: #ffffff14;
+        border: 1px solid #ffffff20;
+        padding: 9px 15px;
+        border-radius: 9px;
+        font-size: 14px;
+    }
+
+    .question-card {
+        background: #151d30;
+        border: 1px solid #2b3852;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 22px;
+        transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .question-card:hover {
+        border-color: #7868ed;
+        transform: translateY(-2px);
+    }
+
+    .question-title {
+        font-size: 17px;
+        font-weight: 650;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .question-number {
+        color: #a99aff;
+        margin-right: 6px;
+    }
+
+    .quiz-timer {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        background: #302b5c;
+        color: #ffffff;
+        border: 1px solid #8175ff;
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .quiz-timer.warning {
+        background: #57252d;
+        border-color: #ff647c;
+        color: #ff8b9c;
+    }
+
+    .answer-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 13px 15px;
+        margin-bottom: 10px;
+        background: #202b41;
+        border: 1px solid #34425c;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+        line-height: 1.5;
+    }
+
+    .answer-option:last-child {
+        margin-bottom: 0;
+    }
+
+    .answer-option:hover {
+        background: #2b3654;
+        border-color: #8272f5;
+    }
+
+    .answer-option:has(input:checked) {
+        background: #302b5c;
+        border-color: #9180ff;
+    }
+
+    .answer-option input {
+        margin-top: 4px;
+        accent-color: #9280ff;
+        flex-shrink: 0;
+    }
+
+    .submit-area {
+        text-align: center;
+        margin-top: 35px;
+    }
+
+    .submit-button {
+        background: linear-gradient(135deg, #7966ed, #4d8de8);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 11px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .submit-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px #7966ed40;
+    }
+
+    @media (max-width: 600px) {
+        .quiz-header {
+            padding: 22px;
+        }
+
+        .quiz-header h1 {
+            font-size: 22px;
+        }
+
+        .question-card {
+            padding: 18px;
+        }
+
+        .question-title {
+            font-size: 15px;
+        }
+
+        .answer-option {
+            font-size: 14px;
+        }
+    }
+</style>
+
+
+<div class="quiz-page">
+
+    <!-- Quiz Header -->
+    <div class="quiz-header">
+
+        <h1>
+            {% if current_language == 'az' %}
+                {{ quiz.title }}
+            {% else %}
+                {{ quiz.title_en|default:quiz.title }}
+            {% endif %}
+        </h1>
+
+        <p class="quiz-description">
+            {% if current_language == 'az' %}
+                {{ quiz.description|default:"Biliklərini yoxla və akademik bacarıqlarını inkişaf etdir." }}
+            {% else %}
+                {{ quiz.description_en|default:quiz.description|default:"Test your knowledge and improve your academic skills." }}
+            {% endif %}
+        </p>
+
+        <!-- Timer -->
+        <div class="quiz-timer" id="quizTimer"
+             data-time-limit="{{ quiz.time_limit }}">
+
+            ⏱
+            {% if current_language == 'az' %}
+                Qalan vaxt:
+            {% else %}
+                Remaining Time:
+            {% endif %}
+
+            <span id="timerDisplay">
+                {{ quiz.time_limit|stringformat:"02d" }}:00
+            </span>
+
+        </div>
+
+        <!-- Quiz Information -->
+        <div class="quiz-meta">
+
+            <span>
+                ⏱ {{ quiz.time_limit }}
+
+                {% if current_language == 'az' %}
+                    dəqiqə
+                {% else %}
+                    minutes
+                {% endif %}
+            </span>
+
+            <span>
+                📝 {{ questions|length }}
+
+                {% if current_language == 'az' %}
+                    sual
+                {% else %}
+                    questions
+                {% endif %}
+            </span>
+
+            <span>
+                🎯
+                {% if current_language == 'az' %}
+                    Keçid balı:
+                {% else %}
+                    Passing Score:
+                {% endif %}
+
+                {{ quiz.passing_score }}%
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- Quiz Form -->
+    <form method="POST" action="{% url 'quiz_submit' quiz.id %}">
+        {% csrf_token %}
+
+        {% for question in questions %}
+
+        <div class="question-card">
+
+            <!-- Question -->
+            <div class="question-title">
+
+                <span class="question-number">
+                    {{ forloop.counter }}.
+                </span>
+
+                {% if current_language == 'az' %}
+                    {{ question.question_text }}
+                {% else %}
+                    {{ question.question_text_en|default:question.question_text }}
+                {% endif %}
+
+            </div>
+
+
+            <!-- Answer Options -->
+            <div class="answers-list">
+
+                {% for answer in question.answers.all %}
+
+                <label class="answer-option">
+
+                    <input
+                        type="radio"
+                        name="question_{{ question.id }}"
+                        value="{{ answer.id }}"
+                    >
+
+                    <span>
+                        {% if current_language == 'az' %}
+                            {{ answer.answer_text }}
+                        {% else %}
+                            {{ answer.answer_text_en|default:answer.answer_text }}
+                        {% endif %}
+                    </span>
+
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+
+        <!-- Submit Button -->
+        <div class="submit-area">
+
+            <button type="submit" class="submit-button">
+
+                {% if current_language == 'az' %}
+                    Testi tamamla →
+                {% else %}
+                    Submit Quiz →
+                {% endif %}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- Quiz Timer Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const timer = document.getElementById("quizTimer");
+    const display = document.getElementById("timerDisplay");
+    const form = document.querySelector(".quiz-page form");
+
+    if (!timer || !display || !form) {
+        return;
+    }
+
+    let remaining = Number(timer.dataset.timeLimit) * 60;
+    let interval;
+
+    function updateTimer() {
+
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+
+        display.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+
+        if (remaining <= 300) {
+            timer.classList.add("warning");
+        }
+
+        if (remaining <= 0) {
+            clearInterval(interval);
+            form.requestSubmit();
+            return;
+        }
+
+        remaining--;
+    }
+
+    updateTimer();
+
+    interval = setInterval(updateTimer, 1000);
+
+});
+</script>
+
+{% endblock %}

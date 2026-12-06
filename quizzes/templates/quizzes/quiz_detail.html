@@ -1,0 +1,266 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}
+    {% if current_language == 'az' %}
+        {{ quiz.title }} | EduSphere
+    {% else %}
+        {{ quiz.title_en|default:quiz.title }} | EduSphere
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.quiz-detail-page {
+    padding: 50px 5%;
+    min-height: 80vh;
+    color: #f4f5ff;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.quiz-detail-card {
+    background: #11172b;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 22px;
+    padding: 40px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.2);
+}
+
+.quiz-label {
+    display: inline-block;
+    background: rgba(129,117,255,.15);
+    color: #a99fff;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.quiz-detail-card h1 {
+    font-size: 34px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.quiz-description {
+    color: #9ba5c3;
+    line-height: 1.8;
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+.quiz-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin: 35px 0;
+}
+
+.stat-box {
+    background: #1a223a;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 15px;
+    padding: 22px;
+    text-align: center;
+}
+
+.stat-box .stat-value {
+    color: #42d9ff;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.stat-box .stat-label {
+    color: #9ba5c3;
+    font-size: 13px;
+}
+
+.quiz-instructions {
+    background: rgba(129,117,255,.08);
+    border-left: 3px solid #8175ff;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 30px 0;
+}
+
+.quiz-instructions h3 {
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+
+.quiz-instructions ul {
+    padding-left: 20px;
+    color: #aab3ce;
+    line-height: 2;
+}
+
+.start-quiz-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: linear-gradient(135deg, #8175ff, #42d9ff);
+    color: white;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.start-quiz-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(66,217,255,.2);
+    color: white;
+}
+
+.back-link {
+    display: inline-block;
+    color: #9ba5c3;
+    text-decoration: none;
+    margin-bottom: 25px;
+}
+
+.back-link:hover {
+    color: #42d9ff;
+}
+
+@media(max-width:650px) {
+    .quiz-detail-card {
+        padding: 25px;
+    }
+
+    .quiz-detail-card h1 {
+        font-size: 26px;
+    }
+
+    .quiz-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-detail-page">
+
+    <!-- Back to Quiz List -->
+    <a href="{% url 'quiz_list' %}" class="back-link">
+        {% if current_language == 'az' %}
+            ← Testlərə qayıt
+        {% else %}
+            ← Back to Quizzes
+        {% endif %}
+    </a>
+
+    <div class="quiz-detail-card">
+
+        <!-- Subject -->
+        <span class="quiz-label">
+            🎓 {{ quiz.subject.name }}
+        </span>
+
+        <!-- Quiz Title -->
+        <h1>
+            {% if current_language == 'az' %}
+                {{ quiz.title }}
+            {% else %}
+                {{ quiz.title_en|default:quiz.title }}
+            {% endif %}
+        </h1>
+
+        <!-- Description -->
+        <p class="quiz-description">
+            {% if current_language == 'az' %}
+                {{ quiz.description|default:"Biliklərini yoxla və akademik bacarıqlarını inkişaf etdir." }}
+            {% else %}
+                {{ quiz.description_en|default:quiz.description|default:"Test your knowledge and improve your academic skills." }}
+            {% endif %}
+        </p>
+
+        <!-- Quiz Statistics -->
+        <div class="quiz-stats">
+
+            <div class="stat-box">
+                <div class="stat-value">
+                    {{ question_count }}
+                </div>
+                <div class="stat-label">
+                    {% if current_language == 'az' %}
+                        Ümumi sual sayı
+                    {% else %}
+                        Total Questions
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-value">
+                    {{ quiz.time_limit }}
+                </div>
+                <div class="stat-label">
+                    {% if current_language == 'az' %}
+                        Vaxt limiti (dəqiqə)
+                    {% else %}
+                        Time Limit (Minutes)
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-value">
+                    {{ quiz.passing_score }}%
+                </div>
+                <div class="stat-label">
+                    {% if current_language == 'az' %}
+                        Keçid balı
+                    {% else %}
+                        Passing Score
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Quiz Instructions -->
+        <div class="quiz-instructions">
+
+            <h3>
+                📋
+                {% if current_language == 'az' %}
+                    Test qaydaları
+                {% else %}
+                    Quiz Instructions
+                {% endif %}
+            </h3>
+
+            <ul>
+                {% if current_language == 'az' %}
+                    <li>Hər sualı diqqətlə oxu.</li>
+                    <li>Düzgün hesab etdiyin cavabı seç.</li>
+                    <li>Testi ayrılmış vaxt ərzində tamamla.</li>
+                    <li>Göndərməzdən əvvəl cavablarını yoxla.</li>
+                {% else %}
+                    <li>Read each question carefully.</li>
+                    <li>Select the answer you consider correct.</li>
+                    <li>Complete the quiz within the allocated time.</li>
+                    <li>Review your answers before submitting.</li>
+                {% endif %}
+            </ul>
+
+        </div>
+
+        <!-- Start Quiz Button -->
+        <a href="{% url 'quiz_start' quiz.id %}" class="start-quiz-btn">
+            {% if current_language == 'az' %}
+                Testə başla →
+            {% else %}
+                Start Quiz →
+            {% endif %}
+        </a>
+
+    </div>
+</div>
+{% endblock %}

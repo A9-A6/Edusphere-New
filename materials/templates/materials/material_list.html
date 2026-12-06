@@ -1,0 +1,720 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}{{ translations.materials }} | EduSphere{% endblock %}
+
+{% block extra_css %}
+<style>
+.materials-page {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 65px 5%;
+}
+
+.materials-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.section-label {
+    color: #42d9ff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.materials-header h1 {
+    font-size: clamp(30px, 5vw, 44px);
+    margin: 12px 0;
+    font-weight: 800;
+}
+
+.materials-header p {
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.upload-btn {
+    display: inline-block;
+    padding: 13px 21px;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #8175ff, #439dff);
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: .3s;
+}
+
+.upload-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(129,117,255,.25);
+}
+
+.materials-search {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1.3fr 1fr auto;
+    gap: 12px;
+    margin-bottom: 35px;
+    padding: 18px;
+    background: #111c30;
+    border: 1px solid #24334d;
+    border-radius: 14px;
+}
+
+.materials-search input,
+.materials-search select {
+    width: 100%;
+    min-width: 0;
+    padding: 13px;
+    background: #0b1120;
+    color: #f1f5f9;
+    border: 1px solid #344563;
+    border-radius: 8px;
+    outline: none;
+}
+
+.materials-search button {
+    padding: 13px 24px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(120deg, #8175ff, #439dff);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.materials-search button:hover {
+    opacity: .9;
+}
+
+.clear-filters {
+    display: inline-block;
+    margin: -20px 0 30px;
+    color: #42d9ff;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.materials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+}
+
+.material-card {
+    display: flex;
+    gap: 18px;
+    padding: 24px;
+    background: linear-gradient(145deg, #14213a, #101a2c);
+    border: 1px solid #263956;
+    border-radius: 16px;
+    transition: .3s;
+}
+
+.material-card:hover {
+    transform: translateY(-5px);
+    border-color: #8175ff;
+    box-shadow: 0 12px 30px rgba(0,0,0,.2);
+}
+
+.material-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    background: rgba(129,117,255,.15);
+    color: #a99fff;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.material-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.material-language {
+    color: #42d9ff;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.material-info h3 {
+    margin: 10px 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.material-info p {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.material-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+    color: #a5b4fc;
+    font-size: 11px;
+}
+
+.material-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 15px;
+    border-top: 1px solid #263956;
+}
+
+.material-footer span {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.material-footer a {
+    color: #42d9ff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.empty-materials {
+    grid-column: 1 / -1;
+    padding: 55px 20px;
+    text-align: center;
+    background: #111c30;
+    border: 1px solid #24334d;
+    border-radius: 14px;
+}
+
+.empty-materials p {
+    color: #94a3b8;
+    margin-top: 10px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 40px;
+}
+
+.pagination a {
+    padding: 11px 20px;
+    border-radius: 8px;
+    background: linear-gradient(120deg, #8175ff, #439dff);
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pagination span {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.material-actions {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #263956;
+}
+
+.vote-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.vote-actions form {
+    margin: 0;
+}
+
+.vote-btn {
+    padding: 8px 12px;
+    background: #202e49;
+    color: #dbeafe;
+    border: 1px solid #344563;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.vote-btn:hover {
+    border-color: #8175ff;
+    background: #293b5d;
+}
+
+.report-box {
+    margin-top: 12px;
+    color: #fca5a5;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.report-box summary {
+    width: fit-content;
+    padding: 5px 0;
+}
+
+.report-box form {
+    display: grid;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.report-box select,
+.report-box textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    background: #0b1120;
+    color: #f1f5f9;
+    border: 1px solid #344563;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.report-box textarea {
+    resize: vertical;
+}
+
+.report-submit {
+    padding: 9px 12px;
+    background: #b45353;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.report-submit:hover {
+    background: #dc6262;
+}
+
+.vote-count {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+@media (max-width: 950px) {
+    .materials-search {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .materials-search input {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 650px) {
+    .materials-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .materials-search {
+        grid-template-columns: 1fr;
+    }
+
+    .materials-search input {
+        grid-column: auto;
+    }
+
+    .materials-search button {
+        width: 100%;
+    }
+
+    .vote-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .vote-actions form,
+    .vote-btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="materials-page">
+
+    <div class="materials-header">
+        <div>
+            <span class="section-label">EDUSPHERE LIBRARY</span>
+
+            <h1>{{ translations.materials }}</h1>
+
+            <p>{{ translations.materials_description }}</p>
+        </div>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'material_upload' %}" class="upload-btn">
+                + {{ translations.upload_material }}
+            </a>
+        {% else %}
+            <a href="{% url 'login' %}" class="upload-btn">
+                {{ translations.login_to_upload }}
+            </a>
+        {% endif %}
+    </div>
+
+
+    <!-- Search and filters -->
+
+    <form method="get" class="materials-search">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="{{ translations.materials_search_placeholder }}"
+            value="{{ search_query }}"
+        >
+
+        <select name="university">
+            <option value="">
+                {{ translations.all_universities }}
+            </option>
+
+            {% for university in universities %}
+                <option
+                    value="{{ university.id }}"
+                    {% if selected_university == university.id|stringformat:"s" %}selected{% endif %}
+                >
+                    {{ university.short_name|default:university.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="subject">
+            <option value="">
+                {{ translations.all_subjects }}
+            </option>
+
+            {% for subject in subjects %}
+                <option
+                    value="{{ subject.id }}"
+                    {% if selected_subject == subject.id|stringformat:"s" %}selected{% endif %}
+                >
+                    {{ subject.name }} — {{ subject.university.short_name|default:subject.university.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+       <select name="language">
+    <option value="EN"
+        {% if selected_language == 'EN' %}selected{% endif %}>
+        English
+    </option>
+
+    <option value="AZ"
+        {% if selected_language == 'AZ' %}selected{% endif %}>
+        Azərbaycan dili
+    </option>
+</select>
+
+        <button type="submit">
+            {{ translations.search }}
+        </button>
+
+    </form>
+
+
+    {% if search_query or selected_university or selected_subject %}
+        <a href="{% url 'material_list' %}" class="clear-filters">
+            {{ translations.clear_filters }}
+        </a>
+    {% endif %}
+
+
+    <!-- Materials -->
+
+    <div class="materials-grid">
+
+        {% for material in materials %}
+
+            <article class="material-card">
+
+                <div class="material-icon">
+                    {% if material.material_type == 'NOTE' %}
+                        NOTE
+                    {% else %}
+                        PDF
+                    {% endif %}
+                </div>
+
+                <div class="material-info">
+
+                    <span class="material-language">
+                        {{ material.get_language_display }}
+                    </span>
+
+                    <h3>{{ material.title }}</h3>
+
+                    <p>
+                        {{ material.description|truncatewords:20 }}
+                    </p>
+
+                    <div class="material-meta">
+
+                        {% if site_language == 'az' %}
+                            <span>{{ material.title }}</span>
+                        {% else %}
+                            <span>{{ material.subject.name }}</span>
+                        {% endif %}
+
+                        <span>
+                            {{ material.subject.university.short_name|default:material.subject.university.name }}
+                        </span>
+
+                    </div>
+
+
+                    <!-- Voting and reporting -->
+
+                    <div class="material-actions">
+
+                        {% if user.is_authenticated %}
+
+                            <div class="vote-actions">
+
+                                <form method="POST"
+                                      action="{% url 'vote_material' material.id %}">
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="vote_type"
+                                        value="1"
+                                    >
+
+                                    <button type="submit" class="vote-btn">
+                                        {% if site_language == 'az' %}
+                                            👍 Bəyən
+                                        {% else %}
+                                            👍 Upvote
+                                        {% endif %}
+                                    </button>
+                                </form>
+
+
+                                <form method="POST"
+                                      action="{% url 'vote_material' material.id %}">
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="vote_type"
+                                        value="-1"
+                                    >
+
+                                    <button type="submit" class="vote-btn">
+                                        {% if site_language == 'az' %}
+                                            👎 Bəyənmə
+                                        {% else %}
+                                            👎 Downvote
+                                        {% endif %}
+                                    </button>
+                                </form>
+
+                            </div>
+
+
+                            <!-- Report material -->
+
+                            <details class="report-box">
+
+                                <summary>
+                                    {% if site_language == 'az' %}
+                                        🚩 Materialı şikayət et
+                                    {% else %}
+                                        🚩 Report Material
+                                    {% endif %}
+                                </summary>
+
+                                <form method="POST"
+                                      action="{% url 'report_material' material.id %}">
+
+                                    {% csrf_token %}
+
+                                    <select name="reason" required>
+
+                                        {% if site_language == 'az' %}
+                                            <option value="">Səbəb seçin</option>
+                                            <option value="Incorrect information">Yanlış məlumat</option>
+                                            <option value="Copyright violation">Müəllif hüquqlarının pozulması</option>
+                                            <option value="Inappropriate content">Uyğunsuz məzmun</option>
+                                            <option value="Duplicate material">Təkrarlanan material</option>
+                                            <option value="Other">Digər</option>
+                                        {% else %}
+                                            <option value="">Select a reason</option>
+                                            <option value="Incorrect information">Incorrect information</option>
+                                            <option value="Copyright violation">Copyright violation</option>
+                                            <option value="Inappropriate content">Inappropriate content</option>
+                                            <option value="Duplicate material">Duplicate material</option>
+                                            <option value="Other">Other</option>
+                                        {% endif %}
+
+                                    </select>
+
+                                    <textarea
+                                        name="description"
+                                        placeholder="{% if site_language == 'az' %}Problemi təsvir edin...{% else %}Describe the problem...{% endif %}"
+                                        rows="3"
+                                    ></textarea>
+
+                                    <button type="submit" class="report-submit">
+                                        {% if site_language == 'az' %}
+                                            Şikayəti göndər
+                                        {% else %}
+                                            Submit Report
+                                        {% endif %}
+                                    </button>
+
+                                </form>
+
+                            </details>
+
+                        {% else %}
+
+                            <a href="{% url 'login' %}">
+                                {% if site_language == 'az' %}
+                                    Səs vermək və ya şikayət etmək üçün daxil olun
+                                {% else %}
+                                    Login to vote or report
+                                {% endif %}
+                            </a>
+
+                        {% endif %}
+
+
+                        <p class="vote-count">
+                            {% if site_language == 'az' %}
+                                Ümumi səslər: {{ material.votes.count }}
+                            {% else %}
+                                Total votes: {{ material.votes.count }}
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+
+                    <!-- Material footer -->
+
+                    <div class="material-footer">
+
+                        <span>
+                            {% if material.material_type == 'NOTE' %}
+                                {{ translations.study_note }}
+                            {% else %}
+                                {{ material.downloads }} {{ translations.downloads }}
+                            {% endif %}
+                        </span>
+
+                        {% if material.material_type == 'NOTE' %}
+
+                            <a href="{% url 'note_detail' material.pk %}">
+                                {{ translations.read_note }} →
+                            </a>
+
+                        {% else %}
+
+                            <a href="{% url 'material_download' material.pk %}">
+                                {{ translations.download }}
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-materials">
+                <h3>{{ translations.no_materials }}</h3>
+                <p>{{ translations.try_another_search }}</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Pagination -->
+
+    {% if page_obj.has_other_pages %}
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+                    {% if site_language == 'az' %}
+                        Əvvəlki
+                    {% else %}
+                        {{ translations.previous }}
+                    {% endif %}
+                </a>
+
+            {% endif %}
+
+            <span>
+                {% if site_language == 'az' %}
+                    Səhifə
+                {% else %}
+                    {{ translations.page }}
+                {% endif %}
+
+                {{ page_obj.number }}
+
+                {% if site_language == 'az' %}
+                    /
+                {% else %}
+                    {{ translations.of }}
+                {% endif %}
+
+                {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+                    {% if site_language == 'az' %}
+                        Növbəti
+                    {% else %}
+                        {{ translations.next }}
+                    {% endif %}
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

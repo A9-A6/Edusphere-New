@@ -1,0 +1,94 @@
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="container" style="max-width: 950px; margin: 50px auto; padding: 30px;">
+
+    <div class="note-header">
+        <h1>{{ note.title }}</h1>
+
+        <p>{{ note.description }}</p>
+
+        <div class="note-meta">
+            <span>{{ note.get_language_display }}</span>
+            <span>{{ note.subject.name }}</span>
+            <span>{{ note.created_at|date:"d M Y" }}</span>
+        </div>
+    </div>
+
+    <div class="markdown-content">
+        {{ rendered_content|safe }}
+    </div>
+
+    <a href="{% url 'material_list' %}" class="back-link">
+        ← {{ translations.back_to_materials }}
+    </a>
+
+</div>
+
+<style>
+.note-header {
+    margin-bottom: 35px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #334155;
+}
+
+.note-header h1 {
+    color: #f1f5f9;
+    margin-bottom: 12px;
+}
+
+.note-header p {
+    color: #94a3b8;
+}
+
+.note-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    color: #a5b4fc;
+    font-size: 13px;
+}
+
+.markdown-content {
+    color: #cbd5e1;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+    color: #f8fafc;
+    margin-top: 28px;
+}
+
+.markdown-content code {
+    background: #1e293b;
+    padding: 3px 6px;
+    border-radius: 5px;
+}
+
+.markdown-content pre {
+    background: #0f172a;
+    padding: 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.markdown-content blockquote {
+    border-left: 3px solid #8175ff;
+    padding-left: 16px;
+    color: #94a3b8;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 35px;
+    color: #a5b4fc;
+    text-decoration: none;
+}
+</style>
+
+{% endblock %}

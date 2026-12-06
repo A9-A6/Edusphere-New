@@ -1,0 +1,251 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}
+    {% if current_language == 'az' %}
+        Test nəticəsi | EduSphere
+    {% else %}
+        Quiz Results | EduSphere
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+.result-page {
+    max-width: 750px;
+    margin: 60px auto;
+    padding: 20px;
+    color: #f4f5ff;
+}
+
+.result-card {
+    background: #151d30;
+    border: 1px solid #34425c;
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+}
+
+.result-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.result-score {
+    font-size: 58px;
+    font-weight: 800;
+    color: #8e80ff;
+    margin: 20px 0;
+}
+
+.result-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.result-item {
+    background: #202b41;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.result-item strong {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.result-item span {
+    color: #aab5cc;
+    font-size: 14px;
+}
+
+.result-status {
+    padding: 13px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+.passed {
+    background: #123d32;
+    color: #4ade80;
+}
+
+.failed {
+    background: #48252c;
+    color: #fb7185;
+}
+
+.result-button {
+    display: inline-block;
+    background: linear-gradient(135deg, #8175ff, #42d9ff);
+    color: white;
+    padding: 13px 28px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.result-button:hover {
+    color: white;
+    opacity: .85;
+}
+
+@media(max-width: 500px) {
+    .result-card {
+        padding: 25px 18px;
+    }
+
+    .result-score {
+        font-size: 45px;
+    }
+
+    .result-details {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+
+<div class="result-page">
+
+    <div class="result-card">
+
+        <!-- Result Icon -->
+        <div class="result-icon">
+            {% if passed %}
+                🏆
+            {% else %}
+                📚
+            {% endif %}
+        </div>
+
+
+        <!-- Result Heading -->
+        <h1>
+            {% if current_language == 'az' %}
+                Test tamamlandı!
+            {% else %}
+                Quiz Completed!
+            {% endif %}
+        </h1>
+
+
+        <!-- Quiz Title -->
+        <p>
+            {% if current_language == 'az' %}
+                {{ quiz.title }}
+            {% else %}
+                {{ quiz.title_en|default:quiz.title }}
+            {% endif %}
+        </p>
+
+
+        <!-- Score -->
+        <div class="result-score">
+            {{ result.score }}%
+        </div>
+
+
+        <!-- Pass / Fail Status -->
+        <div class="result-status {% if passed %}passed{% else %}failed{% endif %}">
+
+            {% if current_language == 'az' %}
+
+                {% if passed %}
+                    Təbriklər! Testdən uğurla keçdin.
+                {% else %}
+                    Təəssüf ki, keçid balını toplaya bilmədin.
+                {% endif %}
+
+            {% else %}
+
+                {% if passed %}
+                    Congratulations! You passed the quiz.
+                {% else %}
+                    You did not reach the passing score.
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Result Details -->
+        <div class="result-details">
+
+            <div class="result-item">
+                <strong>{{ result.correct_answers }}</strong>
+
+                <span>
+                    {% if current_language == 'az' %}
+                        Düzgün cavablar
+                    {% else %}
+                        Correct Answers
+                    {% endif %}
+                </span>
+            </div>
+
+
+            <div class="result-item">
+                <strong>{{ result.total_questions }}</strong>
+
+                <span>
+                    {% if current_language == 'az' %}
+                        Ümumi suallar
+                    {% else %}
+                        Total Questions
+                    {% endif %}
+                </span>
+            </div>
+
+
+            <div class="result-item">
+                <strong>{{ earned_points }}</strong>
+
+                <span>
+                    {% if current_language == 'az' %}
+                        Qazanılmış bal
+                    {% else %}
+                        Earned Points
+                    {% endif %}
+                </span>
+            </div>
+
+
+            <div class="result-item">
+                <strong>{{ total_points }}</strong>
+
+                <span>
+                    {% if current_language == 'az' %}
+                        Maksimum bal
+                    {% else %}
+                        Total Points
+                    {% endif %}
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- Back Button -->
+        <a href="{% url 'quiz_list' %}" class="result-button">
+
+            {% if current_language == 'az' %}
+                Testlərə qayıt →
+            {% else %}
+                Back to Quizzes →
+            {% endif %}
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
