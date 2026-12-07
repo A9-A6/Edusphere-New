@@ -41,6 +41,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -75,18 +76,35 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'edusphere.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.oracle',
-        'NAME': (
-            f"{os.environ['ORACLE_HOST']}:"
-            f"{os.environ.get('ORACLE_PORT', '1521')}/"
-            f"{os.environ['ORACLE_SERVICE_NAME']}"
-        ),
-        'USER': os.environ['ORACLE_USER'],
-        'PASSWORD': os.environ['ORACLE_PASSWORD'],
+from urllib.parse import urlparse, unquote
+
+
+
+
+
+if os.environ.get("DATABASE_URL"):
+    database_url = urlparse(os.environ["DATABASE_URL"])
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(database_url.path.lstrip("/")),
+            "USER": unquote(database_url.username),
+            "PASSWORD": unquote(database_url.password),
+            "HOST": database_url.hostname,
+            "PORT": database_url.port or 5432,
+            "CONN_MAX_AGE": 600,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.oracle",
+            "NAME": "localhost:1521/ORCLPDB2",
+            "USER": "sabina1",
+            "PASSWORD": "softwareng777",
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -108,6 +126,15 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
